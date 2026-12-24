@@ -158,7 +158,7 @@ function historical(){
 
 
 const columns={
- price:[['price','最新价'],['pct','涨跌幅'],['amount','成交额'],['buy','主动买入估算'],['sell','主动卖出估算'],['net','主动净额估算'],['main','东财主力'],['time','行情源时间']],
+ price:[['price','最新价'],['pct','涨跌幅'],['vol','成交量（万手）'],['amount','成交额'],['buy','主动买入估算'],['sell','主动卖出估算'],['net','主动净额估算'],['main','东财主力'],['time','行情源时间']],
  fund:[['shares','总份额'],['delta','日变化'],['nav','净值'],['flow','当日估算'],['five','近 5 日'],['twenty','近 20 日'],['unitSource','份额来源']],
  hold:[['investment','汇金投资'],['asset','汇金资管'],['baseline','列名合计'],['pctBase','列名占比'],['url','报告原文']]
 }
@@ -176,6 +176,7 @@ function cell(r,k){
   if(k==='unitSource') return v==='国家队日报'?`<a target="_blank" rel="noopener" href="https://www.gjdrb.com/guojiadui/etf/${r.code}">${v} ↗</a>`:esc(v)
   if(k==='pctBase') return fmt(v)+'%'
   if(k==='pct') return tagged(v,fmt(v,2,true)+'%')
+  if(k==='vol') return fmt(v/1e4)
   if(k==='price'||k==='nav') return fmt(v,k==='price'?3:4)
   if(['net','main','flow','delta','five','twenty'].includes(k)) return tagged(v,yi(v,true,k==='delta'?4:2))
   return yi(v,false,['asset','investment','baseline','shares'].includes(k)?4:2)
@@ -217,6 +218,7 @@ function draw(){
   historical()
   charts()
   table()
+  if(!SNAPSHOT)marketVolume.reveal()
   $('how').textContent=`北京时间。行情采集 ${model.at}，腾讯 ${model.providers.tx} 只，东财 ${model.providers.em} 只。份额查询 ${model.histAt??'待更新'}。${SNAPSHOT?'当前为离线报告，打开实时看板可查看最新数据。':'交易时段每 15 秒轮询，公开接口可能延迟或中断。盘中报价滞后超过 90 秒时提示。'}`
   if(SNAPSHOT||(!closePage.active()&&!stockPage.active()))document.title=$('page').hidden?'我的自选 | 宽基雷达':`${model.day} · 国家队动向观察 | 宽基雷达`
 }
@@ -274,10 +276,11 @@ if(SNAPSHOT){
   draw()
 }else{
   stockPage.init()
+  marketVolume.init()
   closePage.init()
   myWatch.init()
   $('reload').hidden=false
-  $('reload').onclick=()=>stockPage.active()?stockPage.refresh():closePage.active()?closePage.refresh():update(true)
+  $('reload').onclick=()=>stockPage.active()?stockPage.refresh():closePage.active()?closePage.refresh():Promise.all([update(true),marketVolume.home()])
   update()
   setInterval(()=>{if(!document.hidden||etfAlerts.background())update()},5000)
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()})

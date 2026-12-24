@@ -83,5 +83,7 @@ export function csv(view,day) {
   const round=x=>Number.isFinite(x)?x.toFixed(2):null
   const fields=['行情日','代码','基金','指数','行情源','行情时间','价格(元)','涨跌幅(%)','成交额(元)','外盘(手)','内盘(手)','估算主动买入(元)','估算主动卖出(元)','估算主动净额(元)','东财主力净额(元)','东财时间','份额统计日','上一交易日','份额来源','总份额(份)','日变化(份)','单位净值(元)','净申赎估算(元)','近5日净申赎(元)','近20日净申赎(元)','2025年末汇金投资前十列名(份)','2025年末汇金资管前十列名(份)','年报']
   const lines=view.rows.map(r=>[day,r.code,r.name,r.index,r.source,r.time,r.price,r.pct,round(r.amount),r.outer,r.inner,round(r.buy),round(r.sell),round(r.net),round(r.main),r.mainTime,view.hist.day,view.hist.prev,r.unitSource,r.shares,r.delta,r.nav,round(r.flow),round(r.five),round(r.twenty),r.holder?.investment?.[0],r.holder?.asset?.[0],r.holder?.id?'https://pdf.dfcfw.com/pdf/H2_'+r.holder.id+'_1.pdf':''])
+  fields.push('成交量(手)')
+  lines.forEach((line,i)=>line.push(view.rows[i].vol))
   return '\uFEFF'+[fields,...lines].map(row=>row.map(clean).join(',')).join('\r\n')+'\r\n'
 }

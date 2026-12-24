@@ -326,3 +326,46 @@ tr:has(a.securityLink),.watchRow[data-symbol],.hitRow{cursor:pointer}
  #securityFacts b{font-size:12px}
  #securityFacts span,#maLines button{font-size:10px}
 }
+#securityVolume{margin-top:5px}
+.volPanel{background:linear-gradient(110deg,#13283e,#101f32);border-color:#2a4259}
+.volTop{display:grid;grid-template-columns:1.15fr 1fr 1fr auto;align-items:center;gap:16px}
+.volTop h2{margin-bottom:6px}
+.volMetric{border-left:1px solid #354b63;padding-left:24px}
+.volMetric span,.volMetric small{display:block;font-size:13px;color:#b4c5db}
+.volMetric small span{display:inline}
+.volMetric b{display:block;font:650 27px/1.4 var(--num)}
+.volTop button,.volControls>button{color:var(--mint);font-size:13px}
+.volWarn{margin-top:12px;color:#ffd79d}
+.volControls,.volKeys{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.volControls{margin-top:16px;border-top:1px solid var(--line);padding-top:16px}
+.volControls .tabs:last-child:not(:first-child){margin-left:auto}
+.volKeys{margin-top:17px;justify-content:start;gap:8px 24px}
+.volKeys span:nth-child(2){color:#ffd177}.volKeys span:nth-child(3){color:#85baff}
+.volPlot{height:220px}
+.volTable .scroll{max-height:330px}
+.volTable thead{position:sticky;top:0;z-index:2}
+.volTable table{font-family:var(--num)}
+.volTable td:first-child{background:#13273d}
+@media(max-width:840px){
+ .volTop{grid-template-columns:1fr 1fr;gap:14px}
+ .volTop button{grid-area:1/2;justify-self:end}
+ .volMetric{padding:0;border:0}
+ .volTop .small{font-size:12px}
+ .volMetric b{font-size:24px}
+ .volMetric small,.volMetric span{font-size:12px}
+}
+@media(max-width:600px){
+ .volTop{gap:10px 6px}
+ .volTop h2{font-size:16px;margin-bottom:2px}
+ .volTop .small{font-size:11px}
+ .volMetric b{font-size:22px}
+ .volMetric small,.volMetric small span{font-size:11px}
+ .volPanel .tabs button,.volControls>button,.volTop button{font-size:12px;padding:6px 9px}
+ .volControls .tabs:first-child:not(:last-child){flex:auto}
+ .volControls .tabs:first-child button{flex:1}
+ .volControls{gap:6px;margin-top:12px;padding-top:12px}
+ .volKeys{gap:4px 15px;font-size:12px}
+ .volKeys span:first-child{width:100%}
+ .volPlot{height:184px}
+ .volTable th,.volTable td,#review .volTable th,#review .volTable td{padding:8px 6px;font-size:12px}
+}

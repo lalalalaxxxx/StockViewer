@@ -27,6 +27,7 @@ const stockPage=(()=>{
     $('securityName').textContent=name
     $('securityPrice').innerHTML=`<strong>${price(q.price)}</strong> ${fmt(q.pre?q.price-q.pre:null,digits,true)}　${pct(q.pct)}`
     $('securityPrice').className=tone(q.pct)
+    $('securityVolume').textContent='当日成交量　'+volume(q.volume)
     const pe=benchmark?multiple(benchmark.pe):multiple(q.pe)
     const facts=[['今开',price(q.open)],['最高',price(q.high)],['最低',price(q.low)],['昨收',price(q.pre)],
       ['成交额',q.amount==null?'—':(q.amount>=1e8?yi(q.amount)+' 亿':fmt(q.amount/1e4)+' 万')],

@@ -72,6 +72,7 @@ const closePage=(()=>{
           ${r.notes.map(([title,text])=>`<div><b>${esc(title)}</b><p>${esc(text)}</p></div>`).join('')}
         </section>
       </div>
+      <section class="panel volPanel" id="reportVolume"></section>
       <section class="panel"><div class="paneltop"><h2>主要指数</h2><span class="small">收盘及均线单位为点</span></div>
         <div class="scroll"><table><thead><tr><th>指数</th><th>收盘</th><th>当日</th><th>近 5 日</th><th>近 20 日</th><th>5 日均线</th><th>20 日均线</th></tr></thead><tbody>${table}</tbody></table></div>
         <div class="note sources">
@@ -111,6 +112,7 @@ const closePage=(()=>{
         report=r
         chart()
       }else if(!$('closePlot')?.querySelector('svg'))chart()
+      marketVolume.report(r.day)
     }catch(e){
       if(id!==requestId)return
       if(report)$('reportDay').value=report.day

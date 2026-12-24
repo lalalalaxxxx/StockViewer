@@ -5,6 +5,7 @@ import { quotes, calendar, history, minutes, stamp, period, active, codes } from
 import { createWatchlist } from './watchlist.mjs'
 import { createClose } from './close.mjs'
 import { createSecurities } from './security.mjs'
+import { createVolume } from './volume.mjs'
 import { report, csv } from './analysis.mjs'
 import { createAlerts,deviceId } from './alerts.mjs'
 
@@ -28,6 +29,7 @@ const save=(k,v)=>atomic('data/'+k+'.json',JSON.stringify(v))
 const watchlist=createWatchlist({load,save})
 const closingReports=createClose({load,save})
 const securities=createSecurities()
+const volume=createVolume({load,save})
 const modules=new Map([
   ['/charts.mjs','node_modules/lightweight-charts/dist/lightweight-charts.standalone.production.mjs'],
   ['/indicators.mjs','web/indicators.mjs'],
@@ -63,6 +65,7 @@ function html(model) {
     .replace('/* WATCHLIST */',()=>model?'':read('web/watchlist.js'))
     .replace('/* CLOSE */',()=>model?'':read('web/close.js'))
     .replace('/* SECURITY */',()=>model?'':read('web/security.js'))
+    .replace('/* VOLUME */',()=>model?'':read('web/volume.js'))
     .replace('/* SCRIPT */',()=>read('web/app.js'))
 }
 function archive() {
@@ -152,7 +155,7 @@ function refreshQuotes(){
   return fetching
 }
 async function initial(){
-  const close=Promise.resolve(refreshCalendar()).then(()=>closingReports.tick(now(),cal))
+  const close=Promise.resolve(refreshCalendar()).then(()=>Promise.all([closingReports.tick(now(),cal),volume.tick(now(),cal)]))
   await Promise.all([once?close:null,refreshHistory(),refreshQuotes().then(refreshMinutes)])
   archive()
 }
@@ -160,6 +163,7 @@ let lastPhase=''
 async function tick(){
   refreshCalendar()
   closingReports.tick(now(),cal)
+  volume.tick(now(),cal)
   const p=phase(), changed=p!==lastPhase
   lastPhase=p
   const t=now().slice(11,16)
@@ -212,6 +216,8 @@ const app=createServer(async(req,res)=>{
         clients.delete(res)
         if(!clients.size)streams.delete(id)
       })
+    }else if(req.method==='GET' && /^\/api\/volume(?:\?day=\d{4}-\d\d-\d\d)?$/.test(req.url)){
+      json(200,volume.view(now(),cal,req.url.split('=')[1]))
     }else if(req.method==='GET' && /^\/api\/close(?:\?day=\d{4}-\d\d-\d\d)?$/.test(req.url)){
       const day=req.url.split('=')[1]
       const result=closingReports.view(now(),cal,day)

@@ -14,7 +14,7 @@ if ($LASTEXITCODE -ne 0 -or $stage -notmatch '^/tmp/etf-upload\.[A-Za-z0-9]+$') 
 $archive = Join-Path $stash 'app.tgz'
 Push-Location $root
 try {
-  tar.exe -czf $archive cloud/etf-watch.service cloud/release.sh cloud/etf-watch.caddy web package.json package-lock.json market.mjs analysis.mjs server.mjs alerts.mjs watchlist.mjs close.mjs security.mjs watch.test.mjs alerts.test.mjs watchlist.test.mjs close.test.mjs security.test.mjs holders.json pool.json
+  tar.exe -czf $archive cloud/etf-watch.service cloud/release.sh cloud/etf-watch.caddy web package.json package-lock.json market.mjs analysis.mjs server.mjs alerts.mjs watchlist.mjs close.mjs security.mjs volume.mjs watch.test.mjs alerts.test.mjs watchlist.test.mjs close.test.mjs security.test.mjs volume.test.mjs holders.json pool.json
   if ($LASTEXITCODE -ne 0) { throw 'Unable to package' }
   scp.exe -q -o BatchMode=yes $archive "${SshHost}:$stage/app.tgz"
   if ($LASTEXITCODE -ne 0) { throw 'Upload failed' }
