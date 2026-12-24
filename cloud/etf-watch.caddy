@@ -1,20 +1,17 @@
 handle /etf {
- redir /etf/ 308
+ redir * /etf/ 308
 }
 handle_path /etf/* {
  encode gzip
  header {
   X-Content-Type-Options nosniff
   X-Frame-Options DENY
-  Referrer-Policy no-referrer
+  Referrer-Policy same-origin
   Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'"
  }
- @private not path /sw.js /manifest.webmanifest /icon.png
- basicauth @private {
-  etf __PASSWORD_HASH__
- }
  reverse_proxy 127.0.0.1:18765 {
+  rewrite /_site{uri}
   header_up Host 127.0.0.1:18765
-  header_up -Authorization
+  header_up X-ETF-Client {remote_host}
  }
 }

@@ -6,6 +6,7 @@ import { createWatchlist } from './watchlist.mjs'
 import { createClose } from './close.mjs'
 import { createSecurities } from './security.mjs'
 import { createVolume } from './volume.mjs'
+import { createAccess,sendHtml } from './access.mjs'
 import { report, csv } from './analysis.mjs'
 import { createAlerts,deviceId } from './alerts.mjs'
 
@@ -26,6 +27,7 @@ function atomic(file,s) {
   renameSync(tmp,file)
 }
 const save=(k,v)=>atomic('data/'+k+'.json',JSON.stringify(v))
+const access=cloud?createAccess({origin:cloud,load,save}):null
 const watchlist=createWatchlist({load,save})
 const closingReports=createClose({load,save})
 const securities=createSecurities()
@@ -38,6 +40,7 @@ const modules=new Map([
 const streams=new Map()
 function sendToBrowser(id,events,now){
   for(const res of streams.get(id)??[]){
+    if(res.sessionActive&&!res.sessionActive()){res.end();continue}
     if(!res.destroyed)res.write('data: '+JSON.stringify({events,now})+'\n\n')
   }
 }
@@ -59,6 +62,7 @@ function snapshot(){
 function html(model) {
   const read=file=>readFileSync(file,'utf8')
   return read('web/index.html').replace('/* STYLE */',()=>read('web/app.css'))
+    .replace('<!-- SIGN OUT -->',()=>!model&&cloud?'<form action="./logout" method="post"><button type="submit">退出登录</button></form>':'')
     .replace('<!-- APP LINKS -->',()=>model?'':'<link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon.png">')
     .replace('/* SNAPSHOT */',()=>JSON.stringify(model).replaceAll('<','\\u003c'))
     .replace('/* ALERTS */',()=>model?'':read('web/alerts.js'))
@@ -184,12 +188,18 @@ async function tick(){
 const app=createServer(async(req,res)=>{
   res.setHeader('Cache-Control','no-store')
   res.setHeader('X-Content-Type-Options','nosniff')
-  if(!['127.0.0.1:'+port,'localhost:'+port].includes(req.headers.host)) return res.writeHead(403).end()
+  if(!['127.0.0.1:'+port,'localhost:'+port].includes(req.headers.host))return sendHtml(res,403,'<p>无效的访问地址。</p>')
   const id=req.headers['x-etf-device']
   function json(status,v){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'}).end(JSON.stringify(v))}
   try {
-    if(req.method==='GET' && req.url==='/') {
-      res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end(html(null))
+    // The proxy adds a prefix so releases predating the login form fail closed.
+    const routed=cloud&&req.url.startsWith('/_site/')
+    if(routed)req.url=req.url.slice(6)
+    const path=req.url.split('?')[0]
+    const health=!routed&&req.url==='/health'&&req.method==='GET'
+    if(access&&!health&&!await access.allow(req,res,path))return
+    if(['GET','HEAD'].includes(req.method)&&['/','/index.html'].includes(path)){
+      sendHtml(res,200,html(null))
     }else if(req.method==='GET' && modules.has(req.url)){
       const type=req.url.endsWith('.mjs')?'text/javascript':'text/plain'
       res.writeHead(200,{'Content-Type':type+'; charset=utf-8'}).end(readFileSync(modules.get(req.url)))
@@ -210,7 +220,10 @@ const app=createServer(async(req,res)=>{
       clients.add(res)
       res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-cache, no-transform','X-Accel-Buffering':'no'})
       res.write(': ready\n\n')
-      const heartbeat=setInterval(()=>res.write(': ping\n\n'),20000)
+      const heartbeat=setInterval(()=>{
+        if(res.sessionActive&&!res.sessionActive())res.end()
+        else res.write(': ping\n\n')
+      },20000)
       res.on('close',()=>{
         clearInterval(heartbeat)
         clients.delete(res)
@@ -243,7 +256,7 @@ const app=createServer(async(req,res)=>{
         }
       }
       catch(e){json(400,{error:e.message})}
-    }else if(req.method==='GET' && req.url==='/health'){
+    }else if(health){
       res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({app:'etf-watch',day:q?.day,at:q?.at}))
     }else if(!cloud && req.method==='POST' && req.url==='/api/stop' && req.headers['x-etf-watch']==='1'){
       archive()
@@ -256,8 +269,12 @@ const app=createServer(async(req,res)=>{
       const s=snapshot()
       if(s && deviceId(id)){s.alerts=alerts.view(id);s.watchlist=watchView()}
       json(200,s)
-    }else res.writeHead(404).end()
-  }catch(e){console.error(e);res.writeHead(500).end()}
+    }else sendHtml(res,404,'<p>页面不存在，请返回看板首页。</p>')
+  }catch(e){
+    console.error('请求处理失败',e.code||e.name)
+    if(!res.headersSent)sendHtml(res,500,'<p>请求失败，请稍后重新打开看板。</p>')
+    else res.end()
+  }
 })
 if(once){
   await initial()

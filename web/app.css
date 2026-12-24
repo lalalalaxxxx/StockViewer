@@ -327,6 +327,8 @@ tr:has(a.securityLink),.watchRow[data-symbol],.hitRow{cursor:pointer}
  #securityFacts span,#maLines button{font-size:10px}
 }
 #securityVolume{margin-top:5px}
+footer.wrap{flex-wrap:wrap}
+footer form button{padding:5px 10px;font-size:12px}
 .volPanel{background:linear-gradient(110deg,#13283e,#101f32);border-color:#2a4259}
 .volTop{display:grid;grid-template-columns:1.15fr 1fr 1fr auto;align-items:center;gap:16px}
 .volTop h2{margin-bottom:6px}

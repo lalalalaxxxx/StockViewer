@@ -6,10 +6,11 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test watch.test.mjs alerts.test.mjs watchlist.test.mjs close.test.mjs security.test.mjs volume.test.mjs",
+    "test": "node --test watch.test.mjs alerts.test.mjs watchlist.test.mjs close.test.mjs security.test.mjs volume.test.mjs access.test.mjs",
     "start": "node server.mjs"
   },
   "dependencies": {
+    "bcryptjs": "3.0.3",
     "lightweight-charts": "5.4.0",
     "web-push": "4.0.0"
   }

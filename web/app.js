@@ -254,7 +254,7 @@ async function update(manual=false){
   try{
     const force=manual && ['127.0.0.1','localhost'].includes(location.hostname)
     const r=await fetch(force?'./api/refresh':'./api/state',{method:force?'POST':'GET',headers:etfAlerts.headers,signal:AbortSignal.timeout(12000)})
-    if(r.status===401){notice('请刷新页面并重新登录。');return}
+    if(r.status===401){location.reload();return}
     if(!r.ok) throw Error('HTTP '+r.status)
     const next=await r.json()
     if(!next){notice('等待首次有效行情，稍后自动重试。');return}
@@ -284,4 +284,5 @@ if(SNAPSHOT){
   update()
   setInterval(()=>{if(!document.hidden||etfAlerts.background())update()},5000)
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()})
+  window.addEventListener('pageshow',e=>{if(e.persisted)update()})
 }
