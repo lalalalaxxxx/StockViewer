@@ -1,0 +1,16 @@
+{
+  "name": "etf-watch",
+  "version": "1.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test watch.test.mjs alerts.test.mjs watchlist.test.mjs close.test.mjs security.test.mjs",
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "lightweight-charts": "5.4.0",
+    "web-push": "4.0.0"
+  }
+}

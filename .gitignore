@@ -1,0 +1,12 @@
+node_modules/
+.private/
+data/
+reports/
+*.tmp
+*.tgz
+.env
+.env.*
+*.log
+cloud/etf-watch.service
+cloud/private-site.mjs
+cloud/route.sh

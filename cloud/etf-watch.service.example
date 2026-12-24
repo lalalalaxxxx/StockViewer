@@ -1,0 +1,34 @@
+[Unit]
+Description=ETF Watch market polling and browser notifications
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=etfwatch
+Group=etfwatch
+WorkingDirectory=/opt/etf-watch/current
+ExecStart=/opt/etf-watch/runtime/bin/node server.mjs
+Environment=NODE_ENV=production
+Environment=ETF_PORT=18765
+Environment=ETF_ORIGIN=https://example.org/etf/
+Environment=TZ=Asia/Shanghai
+Restart=on-failure
+RestartSec=6
+TimeoutStopSec=12
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/etf-watch
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+RestrictSUIDSGID=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+MemoryMax=320M
+TasksMax=64
+
+[Install]
+WantedBy=multi-user.target

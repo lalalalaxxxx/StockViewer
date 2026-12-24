@@ -1,0 +1,11 @@
+{
+  "id": "./",
+  "name": "宽基雷达 · ETF 动向",
+  "short_name": "宽基雷达",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#0a1525",
+  "background_color": "#09121f",
+  "icons": [{"src":"./icon.png","sizes":"512x512","type":"image/png","purpose":"any"}]
+}

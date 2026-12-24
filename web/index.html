@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>宽基雷达 · A 股国家队动向观察</title>
+<link rel="icon" href="data:,">
+<!-- APP LINKS -->
+<style>/* STYLE */</style>
+</head>
+<body>
+<header id="top"><div class="wrap head">
+  <a class="logo" href="#top" aria-label="宽基雷达首页">
+    <svg width="38" height="38" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#6ce1d3"/><path d="M8 28V18l5-3v13zm9 0V13l5-3v18zm9 0V9l5-3v22z" fill="#092336"/><path d="M7 32h25" stroke="#092336" stroke-width="2"/></svg>
+    <span>宽基雷达<small>ETF WATCH</small></span>
+  </a>
+  <nav><a href="#top">市场概览</a><a href="#sub">申赎趋势</a><a href="#detail">ETF 明细</a><a href="#sources">数据说明</a></nav>
+  <div class="actions">
+    <button id="bell" hidden><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 6-3 9h18c0-3-3-2-3-9M10 21h4M12 1v2"/></svg>提醒</button>
+    <button id="reload" hidden><svg viewBox="0 0 24 24"><path d="M20 10a8.4 8.4 0 1 0-1 7M20 4v6h-6"/></svg>刷新</button>
+    <button id="csv" class="bright" disabled><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>导出 CSV</button>
+  </div>
+</div></header>
+<dialog id="alertPanel" aria-labelledby="alertTitle">
+  <div class="paneltop"><h2 id="alertTitle">涨跌提醒</h2><button id="dismissPanel" aria-label="关闭" type="button">关闭</button></div>
+  <form id="rules">
+    <div class="paneltop"><label for="watchOn">开启本设备提醒</label><input id="watchOn" type="checkbox" checked></div>
+    <div class="rulegrid">
+      <label>自选 1 分钟（±%）<input id="watchQuick" type="number" min="0.1" max="20" step="0.1" required value="0.8"></label>
+    </div>
+    <div class="rulegrid">
+      <label>当日涨跌幅（±%）<input id="watchDay" type="number" min="0.1" max="20" step="0.1" required value="2"></label>
+      <label>5 分钟涨跌幅（±%）<input id="watchFast" type="number" min="0.1" max="20" step="0.1" required value="1"></label>
+    </div>
+    <div class="paneltop"><label for="watchScope">监测范围</label><select id="watchScope"><option value="all">自选 + 全部宽基</option><option value="core">自选 + 汇金年报样本</option><option value="watch">仅自选</option></select></div>
+    <p class="small">1 分钟仅用于自选。涨跌达到阈值时提醒，同一证券、周期和方向需回到阈值的 80% 以内且间隔至少 15 分钟，才会再次提醒。</p>
+    <div class="ruleActions"><button class="bright" type="submit">保存设置</button><button id="tryToast" type="button">测试弹窗</button></div>
+  </form>
+  <div class="note" id="pushNote"></div>
+  <div class="ruleActions"><button id="pushOn" hidden>开启系统推送</button><button id="tryPush" hidden>测试推送</button></div>
+  <p id="ruleStatus" role="status"></p>
+  <h3>当日提醒</h3>
+  <div id="pastAlerts" class="small"></div>
+</dialog>
+<aside hidden id="alertToast" aria-live="assertive"><button id="hideToast" aria-label="关闭提醒">×</button><strong></strong><div></div></aside>
+<main class="wrap">
+<div class="marketSwitch" id="marketSwitch" hidden>
+  <a href="#top" id="overviewLink">宽基观察</a>
+  <a href="#watchlist" id="watchLink"><svg viewBox="0 0 24 24"><path d="m12 3 2.9 5.9 6.6.9-4.8 4.6 1.2 6.5-5.9-3.1-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z"/></svg>我的自选 <span id="watchCount">0</span></a>
+  <a href="#close" id="closeLink">收盘总结</a>
+  <span id="streamStatus" class="small">连接提醒中</span>
+</div>
+<div id="message" role="status" hidden></div>
+<div id="load">正在读取沪深 ETF 行情…</div>
+<div id="securityView" hidden>
+  <div class="securityNav"><a id="securityBack" href="#detail">‹ 返回 ETF 明细</a><span id="securityClock" class="small"></span></div>
+  <div id="securityInfo" role="status"></div>
+  <div id="securityBody" hidden>
+    <div class="quoteHero">
+      <div><div id="securityCode" class="small"></div><h1 id="securityName"></h1><div id="securityPrice"></div></div>
+      <div id="securityFacts"></div>
+    </div>
+    <section class="panel quotePanel">
+      <div class="chartTools">
+        <div id="periods" class="tabs" aria-label="行情周期">
+          <button data-key="minute">1 分钟</button><button data-key="day">日 K</button><button data-key="week">周 K</button><button data-key="month">月 K</button><button data-key="year">年 K</button>
+        </div>
+        <div id="chartActions"><button data-zoom="out" aria-label="缩小">−</button><button data-zoom="in" aria-label="放大">＋</button><button data-zoom="reset">回到最新</button></div>
+      </div>
+      <div id="barDetails"></div>
+      <div id="maLines" aria-label="切换均线"></div>
+      <div id="pricePlot" aria-label="价格走势和技术指标图"></div>
+      <div class="chartTools subTools">
+        <div class="tabs" id="subIndicators" aria-label="副图指标">
+          <button data-key="volume">成交量</button><button data-key="macd">MACD</button><button data-key="rsi">RSI</button>
+        </div>
+        <div class="small" id="subValue"></div>
+      </div>
+      <div class="note" id="chartHelp"></div>
+    </section>
+    <section class="panel sources">
+      <div class="paneltop"><h2>日均线</h2><span id="dailyAsOf" class="small"></span></div>
+      <div id="dailyMeans"></div>
+      <p id="securitySource"></p>
+      <p>均线取所选周期最近 N 根的收盘均值，末根会随行情变化。MACD 取 12、26、9，柱值为两倍 DIF 与 DEA 之差。RSI 使用 14 期 Wilder 平滑。数据不足显示横线。</p>
+      <p class="small"><a target="_blank" rel="noopener" href="https://www.tradingview.com/">TradingView Lightweight Charts™</a> © 2026 TradingView, Inc. · <a href="./charts-license.txt" target="_blank" rel="noopener">Apache 2.0</a></p>
+    </section>
+  </div>
+</div>
+<div id="closeView" hidden>
+  <div class="titleline">
+    <div>
+      <div class="status"><b>A 股收盘总结</b><span id="closeStatus">交易日 15:10 起生成 · 北京时间</span></div>
+      <h1 id="closeHeadline">A 股大盘趋势</h1>
+    </div>
+    <div id="dayPicker" hidden>
+      <button id="olderDay" aria-label="上一篇" title="上一篇">‹</button>
+      <select id="reportDay" aria-label="选择收盘日期"></select>
+      <button id="newerDay" aria-label="下一篇" title="下一篇">›</button>
+    </div>
+  </div>
+  <div class="small" id="closeInfo" role="status">正在读取收盘总结…</div>
+  <article id="review"></article>
+</div>
+<div id="watchView" hidden>
+  <div class="titleline">
+    <div>
+      <div class="status" id="watchStamp"></div>
+      <h1>自选监控</h1>
+      <div class="intro">支持沪深北 A 股和场内 ETF，自选名单在同一账号下同步。</div>
+    </div>
+    <div class="switchers"><button id="watchSetup">调整提醒</button></div>
+  </div>
+  <section class="panel finder">
+    <form id="symbolSearch" role="search">
+      <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
+      <input id="symbolInput" maxlength="24" placeholder="代码、名称或拼音首字母" aria-label="搜索股票或 ETF" autocomplete="off" type="search" enterkeyhint="search">
+      <button class="bright" type="submit">搜索</button>
+    </form>
+    <div id="searchHits"></div>
+    <div id="searchInfo" role="status" class="small"></div>
+    <div class="ruleLine"><span id="watchSummary"></span><span id="watchPush"></span></div>
+  </section>
+  <section class="panel watchBody">
+    <div class="paneltop"><h2>我的自选</h2><span id="watchStats" class="small"></span></div>
+    <div id="watchRows"></div>
+    <div class="note" id="watchHint"></div>
+  </section>
+  <section class="panel"><div class="paneltop"><h2>自选异动记录</h2><span class="small">本设备 · 当日</span></div><div id="watchEvents" class="small"></div></section>
+</div>
+<div id="page" hidden>
+  <div class="titleline">
+    <div>
+      <div class="status"><span id="phase"></span><span id="date"></span><span id="mode"></span></div>
+      <h1>国家队动向观察</h1>
+      <div class="intro" id="intro"></div>
+    </div>
+    <div class="switchers"><div class="tabs" id="scopes"><button data-key="1">汇金年报样本</button><button data-key="0">全部宽基</button></div>
+    <div class="small" id="asof"></div></div>
+  </div>
+  <div id="cards" class="cards"></div>
+  <div class="pair">
+    <section class="panel">
+      <div class="paneltop"><h2>日内资金观察</h2><div class="tabs" id="styles"><button data-key="turnover">累计成交</button><button data-key="net">主动净额</button></div></div>
+      <div id="lineMeta" class="small"></div>
+      <div class="plot" id="intraday"></div>
+      <div class="note" id="lineNote"></div>
+    </section>
+    <section class="panel">
+      <div class="paneltop"><h2>成交结构</h2><div class="tabs" id="groupTypes"><button data-key="index">指数分布</button><button data-key="side">买卖方向</button></div></div>
+      <div id="groups"></div>
+    </section>
+  </div>
+  <div class="insight" id="insight"></div>
+  <section class="panel" id="sub">
+    <div class="paneltop"><h2>份额与净申赎估算</h2><span id="histDate" class="small"></span></div>
+    <div id="history"></div>
+    <div class="plot" id="flows"></div>
+    <div class="note" id="coverage"></div>
+  </section>
+  <section id="detail" class="panel details">
+    <div class="paneltop"><h2>ETF 明细</h2><div class="tabs" id="tableTypes"><button data-key="price">盘中行情</button><button data-key="fund">份额申赎</button><button data-key="hold">汇金持仓</button></div></div>
+    <div id="tableInfo" class="small"></div>
+    <div class="scroll"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
+    <div id="tableNote" class="note"></div>
+  </section>
+  <section id="sources" class="panel sources">
+    <h2>数据来源与计算方法</h2>
+    <p><b>观察范围</b>　汇金年报样本选取本池 2025 年末上市基金前十名持有人中直接列出中央汇金投资或中央汇金资产管理的 ETF。只加总列名的直接持仓，不含资管计划。未列名也可能持有。年报为固定历史截面，逐只原文见「汇金持仓」。</p>
+    <p><b>成交方向</b>　按每只 ETF 成交额 × 外盘手数 ÷（外盘＋内盘）估算主动买入，其余计为主动卖出。净额为两者之差，反映成交主动方向。内外盘缺失或与成交量不符时排除该只方向。<a href="https://gu.qq.com/sh510300" target="_blank" rel="noopener">腾讯行情</a>与<a href="https://quote.eastmoney.com/sh510300.html" target="_blank" rel="noopener">东方财富</a>逐只选较新报价。东财主力净额采用其大单、超大单统计，单独显示。成交双方金额相等，两种方向指标都无法识别交易账户。</p>
+    <p><b>份额变化</b>　<a href="https://www.sse.com.cn/assortment/fund/etf/list/scale/" target="_blank" rel="noopener">上交所</a>及<a href="https://www.szse.cn/market/fund/volume/etf/index.html" target="_blank" rel="noopener">深交所</a>公布的总份额日差 × <a href="https://fundf10.eastmoney.com/jjjz_510300.html" target="_blank" rel="noopener">天天基金当日单位净值</a>，近 5 日和 20 日逐日累加。深市缺少直连数据时，部分取自<a href="https://www.gjdrb.com/guojiadui/etf/159919" target="_blank" rel="noopener">国家队日报</a>公开总份额，精度为万份。缺数不补零，份额折算等事件可能干扰估算。申赎覆盖所有投资者，可能涉及实物证券交付，不代表等额现金入市。</p>
+    <p id="how"></p>
+  </section>
+</div>
+</main>
+<footer class="wrap"><span>宽基雷达　/　公开市场数据观察，仅供研究</span><a href="#top">回到顶部 ↑</a></footer>
+<script>const SNAPSHOT=/* SNAPSHOT */;</script>
+<script>/* ALERTS */</script>
+<script>/* WATCHLIST */</script>
+<script>/* CLOSE */</script>
+<script>/* SECURITY */</script>
+<script>/* SCRIPT */</script>
+</body>
+</html>
