@@ -95,12 +95,13 @@ export function selectQuotes(tx, em, now = stamp()) {
   })
   return {day,rows,at:now,providers:{tx:tx.length,em:em.length}}
 }
-export async function quotes(onEast) {
+export async function quotes(onEast,flowSymbols=[]) {
   const tx='https://qt.gtimg.cn/q='+codes.map(symbol).join(',')
   const ids=codes.map(c=>(sh.includes(c)?'1.':'0.')+c).join(',')
   // Share the existing quote request with the order-size panel. parseEast
-  // admits only pool ETFs, so the two market rows never enter ETF totals.
-  const em='https://push2.eastmoney.com/api/qt/ulist.np/get?secids='+ids+(onEast?',1.000001,0.399001':'')+
+  // admits only pool ETFs, so market and stock rows never enter ETF totals.
+  const extra=onEast?['1.000001','0.399001',...flowSymbols]:[]
+  const em='https://push2.eastmoney.com/api/qt/ulist.np/get?secids='+[ids,...extra].join(',')+
     '&fields=f2,f3,f5,f6,f12,f14,f18,f124,f13,f34,f35,f62'+(onEast?',f64,f65,f66,f70,f71,f72,f76,f77,f78,f82,f83,f84':'')+'&fltt=2'
   const [a,b]=await Promise.allSettled([
     request(tx,'https://gu.qq.com/','gbk',5000).then(parseTencent),

@@ -385,6 +385,57 @@ footer form button{padding:5px 10px;font-size:12px}
 .flowPanel .volWarn{font-size:13px}
 .flowKeys{display:flex;gap:6px 18px;margin-top:16px;align-items:center;flex-wrap:wrap}
 .flowPlot{height:220px}
+#securityFlow{padding:18px 22px}
+#securityFlow .paneltop{margin-bottom:12px}
+#securityFlow>.small{margin-top:6px}
+#securityFlow .volWarn{margin:5px 0 9px}
+.flowSides{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.flowSide{display:grid;grid-template-columns:1fr auto;align-items:center;gap:7px 20px;padding:13px 18px;background:linear-gradient(118deg,#182e47,#122338);border:1px solid #2a415b;border-radius:12px}
+.flowSide[data-group=small]{background:linear-gradient(118deg,#142e3d,#122338);border-color:#294857}
+.sideHeading,.sideTotals{display:flex;align-items:baseline;gap:9px}
+.sideHeading h3{font-size:15px;margin:0;color:#a6cfff}
+.flowSide[data-group=small] h3{color:#79e1d4}
+.sideHeading span,.sidePercent{font-size:12px;color:#a6b9d0}
+.sideNet{font-size:13px;white-space:nowrap;text-align:right}
+.sideNet strong{font:650 23px/1.2 var(--num);margin-left:4px}
+.sideTotals{grid-column:1/-1;justify-content:space-between;font-size:13px;color:#c0d0e2}
+.sideTotals b{font:600 16px var(--num);margin-left:5px}
+.sideRatio{height:5px;border-radius:4px;overflow:hidden;background:#34495e}
+.sideRatio:has(i){background:var(--green)}
+.sideRatio i{display:block;height:100%;background:var(--red)}
+.sidePercent{text-align:right}
+@media(max-width:860px){
+ .flowSide{display:block;padding:11px 13px}
+ .sideNet{text-align:left;margin:6px 0}
+ .sideNet strong{font-size:20px}
+ .sideTotals{gap:4px;flex-wrap:wrap}
+ .sideTotals b{font-size:14px}
+ .sideRatio{margin:9px 0 4px}
+ .sidePercent{text-align:left}
+}
+@media(max-width:600px){
+ #securityFlow{padding:13px 11px}
+ #securityFlow .paneltop{gap:4px;margin-bottom:9px}
+ #securityFlow .paneltop button{font-size:11px;padding:6px}
+ .flowSides{gap:7px}
+ .flowSide{min-width:0;padding:9px 10px}
+ .sideHeading{gap:6px}
+ .sideHeading h3{font-size:14px}
+ .sideHeading span,.sidePercent{font-size:11px}
+ .sideTotals{display:grid;grid-template-columns:1fr;font-size:12px}
+ .sideTotals span{display:flex;justify-content:space-between;align-items:baseline}
+ .sideNet{font-size:12px;display:flex;justify-content:space-between;align-items:baseline}
+ .sideNet strong{font-size:clamp(14px,4.35vw,18px);margin:0}
+ .sideRatio{height:4px}
+}
+@media(max-width:355px){
+ .flowSide{padding:8px 6px}
+ .sideHeading{gap:4px}
+ .sideHeading span{font-size:10px}
+ .sideNet strong,.sideTotals b{font-size:13px}
+ #securityFlow .paneltop h2{font-size:14px}
+ #securityFlow .paneltop .small{font-size:10px}
+}
 @media(max-width:600px){
  .flowPanel .paneltop button{font-size:12px;padding:6px 8px}
  .flowPanel .paneltop .small{font-size:11px}

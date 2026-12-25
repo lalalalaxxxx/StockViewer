@@ -7,7 +7,7 @@ import { createClose } from './close.mjs'
 import { createSecurities } from './security.mjs'
 import { createVolume } from './volume.mjs'
 import { createFlow } from './flow.mjs'
-import { createDividends } from './dividends.mjs'
+import { createDividends, dividendPool } from './dividends.mjs'
 import { createAccess,sendHtml } from './access.mjs'
 import { report, csv } from './analysis.mjs'
 import { createAlerts,deviceId } from './alerts.mjs'
@@ -34,7 +34,7 @@ const watchlist=createWatchlist({load,save})
 const closingReports=createClose({load,save})
 const securities=createSecurities()
 const volume=createVolume({load,save})
-const flow=createFlow({load,save})
+const flow=createFlow({load,save,tracked:()=>[...codes,...dividendPool.map(x=>x.code),...watchlist.items().map(x=>x.code)]})
 const dividends=createDividends({load,save})
 const modules=new Map([
   ['/charts.mjs','node_modules/lightweight-charts/dist/lightweight-charts.standalone.production.mjs'],
@@ -142,7 +142,7 @@ async function collectQuotes(){
   const finishWatch=watchlist.collect()
   let base=[]
   try{
-    const x=await quotes(body=>flow.ingest(body,now()))
+    const x=await quotes(body=>flow.ingest(body,now()),flow.extraSymbols(now()))
     if(q && x.day<q.day) throw Error('行情日期回退')
     q=x
     base=x.rows

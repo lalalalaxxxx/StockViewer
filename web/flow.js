@@ -56,6 +56,23 @@ const fundFlow=(()=>{
     }
     el.onpointerleave=()=>{mark.setAttribute('visibility','hidden');tip.hidden=true}
   }
+
+  function securitySummary(r,money){
+    const card=(k,caption)=>{
+      const buy=r?.buy?.[k],sell=r?.sell?.[k],net=r?.[k]
+      const share=Number.isFinite(buy)&&Number.isFinite(sell)&&buy+sell>0?buy/(buy+sell)*100:null
+      const direction=net>0?'净流入':net<0?'净流出':'净额'
+      const value=Number.isFinite(net)?money(Math.abs(net)):'—'
+      return `<div class="flowSide" data-group="${k}">
+        <div class="sideHeading"><h3>${names[k]}</h3><span>${caption}</span></div>
+        <div class="sideNet ${tone(net)}">${direction} <strong>${value}</strong></div>
+        <div class="sideTotals"><span>流入 <b class="up">${money(buy)}</b></span><span>流出 <b class="down">${money(sell)}</b></span></div>
+        <div class="sideRatio">${share==null?'':`<i style="width:${share}%"></i>`}</div>
+        <div class="sidePercent">流入占比 ${share==null?'—':fmt(share,1)+'%'}</div>
+      </div>`
+    }
+    return `<div class="flowSides">${card('main','超大单 + 大单')}${card('small','小单估算')}</div>`
+  }
   function instance(id){
     const security=id==='securityFlow',report=id==='reportFlow'
     let node,param,data,revision,seq=0,expanded=false,mode=''
@@ -78,32 +95,35 @@ const fundFlow=(()=>{
       setTimeout(()=>URL.revokeObjectURL(a.href),2000)
     }
     function render(){
-      const title=(security?'本证券':'沪深两市')+'资金流向'
+      const title=security?'主力与散户资金流向':'沪深两市资金流向'
       const {current:r,closed,minutes,days,delayed}=data
+      const label=unit()===1e8?'亿元':'万元'
+      const money=(v,net=false)=>amount(v,unit(),net)
       if(!r){
-        node.innerHTML=`<h2>${title}</h2><div class="small">${report?param+' 收盘数据暂缺。':'暂未取得分单数据，将自动重试。'}</div>`
+        node.innerHTML=`<h2>${title}</h2><div class="small">${report?param+' 收盘数据暂缺。':'暂未取得分单数据，将自动重试。'}</div>`+
+          (security?securitySummary(null,money):'')
         return
       }
-      const label=unit()===1e8?'亿元':'万元'
       const at=closed?'收盘':r.buy?'累计至 '+r.time:'分时截至 '+r.time.slice(0,5)
-      const money=(v,net=false)=>amount(v,unit(),net)
       const row=k=>`<tr class="${keys.includes(k)?'':'flowPart'}"><td>${names[k]}</td><td>${money(r.buy?.[k])}</td><td>${money(r.sell?.[k])}</td><td><b>${tagged(r[k],money(r[k],true))}</b></td></tr>`
       const table=`<div class="scroll"><table><thead><tr><th>分组</th><th>流入</th><th>流出</th><th>净流入</th></tr></thead>
         <tbody>${row('main')}${expanded?row('super')+row('large'):''}${row('small')}${row('medium')}</tbody></table></div>`
       const help='主力按超大单和大单合计，散户按小单估算，中单单列。订单大小无法识别账户身份或确认国家队买卖。'
       const hint=delayed?'更新延迟，显示最近可用数据。':''
-      const missing=!r.buy?'仅取得净额，流入和流出分项暂缺。':''
+      const missing=!r.buy?'仅取得净额，流入和流出分项暂缺。':
+        ['main','small'].some(k=>r.buy[k]==null||r.sell?.[k]==null)?'部分流入或流出数据暂缺。':''
       const latest=minutes.at(-1)
       const more=!closed&&r.buy&&latest&&when(r.day+' '+latest.time)-when(r.day+' '+r.time)>90000?
         `<div class="small">分时净额 · ${latest.time.slice(0,5)}　主力 ${tagged(latest.main,money(latest.main,true))}　散户 ${tagged(latest.small,money(latest.small,true))}</div>`:''
       const url=security&&!/^\d{6}$/.test(param)||security&&/^[15]/.test(param)?'https://quote.eastmoney.com/':
         'https://data.eastmoney.com/zjlx/'+(security?param:'dpzjlx')+'.html'
+      const note=`<div class="note sources"><a href="${url}" target="_blank" rel="noopener">东方财富</a>　${help}${security?'流入占比为该组流入除以流入与流出之和。':'两市合计不含北交所。'}</div>`
       node.innerHTML=`<div class="paneltop"><div><h2>${title}</h2><div class="small">${r.day} · ${at} · ${label}</div></div>
         <button data-act="toggle" aria-expanded="${expanded}">${expanded?'收起 ↑':'明细与趋势 ↓'}</button></div>
         ${hint||missing?`<div class="volWarn">${hint}${missing}</div>`:''}
-        ${table}${more}<div class="note sources"><a href="${url}" target="_blank" rel="noopener">东方财富</a>　${help}${security?'':'两市合计不含北交所。'}</div>`
+        ${security?securitySummary(r,money):''}${more}${!security||expanded?table+note:''}`
       if(!expanded)return
-      if(!mode)mode=minutes.length?'minute':'20'
+      if(!mode)mode=minutes.length||!days.length?'minute':'20'
       const intraday=mode==='minute'
       const options=[...(report?[]:[['minute','分时']]),['20','20 日'],['60','60 日']]
       const buttons=options.map(([v,t])=>`<button data-act="${v}" class="${mode===v?'selected':''}" aria-pressed="${mode===v}">${t}</button>`).join('')
@@ -129,9 +149,11 @@ const fundFlow=(()=>{
         resize.disconnect()
         node=el
         param=value
+        if(security){expanded=false;mode=''}
         data=revision=null
         node.hidden=false
-        node.textContent='正在读取资金流向…'
+        if(security)node.innerHTML='<h2>主力与散户资金流向</h2><div class="small">正在读取流入和流出数据…</div>'+securitySummary(null,()=> '—')
+        else node.textContent='正在读取资金流向…'
         node.onclick=click
         resize.observe(node)
       }
@@ -150,7 +172,11 @@ const fundFlow=(()=>{
       }catch{
         if(turn===seq){
           revision=null
-          node.textContent='资金流向读取失败，将自动重试。'
+          if(security){
+            if(data?.current)render()
+            else node.innerHTML='<h2>主力与散户资金流向</h2>'+securitySummary(null,()=> '—')
+            node.insertAdjacentHTML('beforeend','<div class="volWarn">资金流向暂时无法更新，将自动重试。</div>')
+          }else node.textContent='资金流向读取失败，将自动重试。'
         }
       }
     }

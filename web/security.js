@@ -153,6 +153,7 @@ const stockPage=(()=>{
   async function refresh(){
     if(!active()||!key)return
     const id=++sequence
+    fundFlow.security(key)
     try{
       const [response,library,formulas]=await Promise.all([
         fetch('./api/security/'+key,{signal:AbortSignal.timeout(15500)}),
@@ -165,7 +166,6 @@ const stockPage=(()=>{
       const changed=!same||!chart||JSON.stringify(data.frames[period])!==JSON.stringify(res.frames[period])
       lib=library;calc=formulas;data=res
       $('securityBody').hidden=false
-      fundFlow.security(key)
       head()
       if(changed)plot(same)
     }catch(e){

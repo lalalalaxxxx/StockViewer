@@ -89,7 +89,7 @@ test('并发刷新合并请求，数据过期保留时间，收盘分项存档�
     if(url.includes('kline'))return lines(minute)
     return snapshot(now)
   }
-  const opts={load:()=>saved,save:(k,v)=>{assert.equal(k,'market-flow');saved=structuredClone(v)},get}
+  const opts={load:k=>k==='market-flow'?saved:null,save:(k,v)=>{assert.equal(k,'market-flow');saved=structuredClone(v)},get}
   const f=createFlow(opts)
   await Promise.all([f.tick(now,cal),f.tick(now,cal)])
   await f.tick('2026-12-25 10:05:55',cal)
@@ -127,4 +127,106 @@ test('证券按需取数与市场存档隔离，同一证券请求复用',async(
   assert.equal(a.current.main,12)
   assert.equal((await f.view(now,cal)).current,null)
   assert.equal(await f.view(now,cal,'123456'),null)
+})
+
+test('同一批分项按交易所和代码区分，完整结果可在重启及来源中断时复用',async()=>{
+  const saved={},calls=[]
+  const targets=['510300','000001','510300','600519']
+  const etf=fixture('1.510300')
+  const stock={...fixture('0.000001'),f82:0,f83:12,f84:-12}
+  const other={...fixture('1.000001'),f82:500}
+  const opts={tracked:()=>targets,load:k=>structuredClone(saved[k]),save:(k,v)=>saved[k]=structuredClone(v),
+    get:async url=>{
+      if(!url.includes('secids=1.510300'))throw Error('offline')
+      calls.push(new URL(url).searchParams.get('secids'))
+      return list(other,stock,etf)
+    }}
+  const svc=createFlow(opts)
+  await Promise.all([svc.tick(now,cal),svc.tick(now,cal)])
+  assert.deepEqual(calls,['1.510300,0.000001,1.600519'])
+  const cached=saved['security-flows']
+  assert.deepEqual(Object.keys(cached).sort(),['000001','510300'])
+  assert.equal(cached['000001'].buy.small,0)
+  assert.equal(cached['510300'].buy.main,137)
+  assert.equal(cached['510300'].sell.main,125)
+  const restored=createFlow({...opts,get:async()=>{throw Error('offline')}})
+  const later='2026-12-25 10:12:00'
+  const v=await restored.view(later,cal,'000001')
+  assert.equal(v.current.buy.small,0)
+  assert.equal(v.current.sell.small,12)
+  assert.equal(v.delayed,true)
+  assert.equal((await restored.view(later,cal,'600519')).current,null)
+  assert.equal((await restored.view(later,cal,'510300')).current.sell.small,20)
+  assert.equal((await restored.view(later,cal)).current,null)
+})
+
+test('首次只有分钟净额时 15 秒后重试流入流出，不重复抓取历史或将净额拆成买卖',async()=>{
+  let series=0,quotes=0
+  const svc=createFlow({load:()=>null,save:()=>{},get:async url=>{
+    if(url.includes('kline')){
+      series++
+      return lines(url.includes('daykline')?daily:minute,'1.600519')
+    }
+    if(url.includes('ulist')&&++quotes===2)return list(fixture('1.600519','2026-12-25 10:05:50'))
+    throw Error('offline')
+  }})
+  const first=await svc.view(now,cal,'600519')
+  assert.equal(first.current.main,23)
+  assert.equal(first.current.buy,undefined)
+  await svc.view('2026-12-25 10:05:49',cal,'600519')
+  assert.equal(quotes,1)
+  const retry=await svc.view('2026-12-25 10:05:50',cal,'600519')
+  assert.equal(quotes,2)
+  assert.equal(series,2)
+  assert.equal(retry.current.buy.main,137)
+  assert.equal(retry.current.sell.small,20)
+  assert.equal(retry.current.main,12)
+})
+
+test('备用接口可直接读取主力分项，真实零流入与缺项分开处理',async()=>{
+  const raw=fixture('0.159915')
+  const fallback={data:{f57:'159915',f86:raw.f124,f135:340,f136:300,f137:40,f147:0,f148:40,f149:-40}}
+  const svc=createFlow({load:()=>null,save:()=>{},get:async url=>{
+    if(url.includes('ulist'))return list({...raw,f64:'-',f83:null})
+    if(url.includes('stock/get'))return fallback
+    throw Error('offline')
+  }})
+  const r=(await svc.view(now,cal,'159915')).current
+  assert.equal(r.buy.main,340)
+  assert.equal(r.sell.main,300)
+  assert.equal(r.buy.small,0)
+  assert.equal(r.sell.small,40)
+  assert.equal(r.buy.super,null)
+  assert.equal(readSnapshot(list({...raw,f82:0,f84:'-'}),['0.159915'],now).small,-20)
+})
+
+test('同日残缺快照不覆盖完整分项，新交易日的净额不能套用昨天的流入流出',async()=>{
+  const next='2026-12-28 10:05:35'
+  const get=async url=>{
+    if(url.includes('ulist'))return list({...fixture('1.510300','2026-12-25 10:15:00'),f64:'-'})
+    if(url.includes('/kline/'))return lines(['2026-12-28 10:05,3,-2,-1,4,-1'],'1.510300')
+    throw Error('offline')
+  }
+  const svc=createFlow({tracked:()=>['510300'],load:()=>null,save:()=>{},get})
+  svc.ingest(list(fixture('1.510300')),now)
+  const first=await svc.view('2026-12-25 10:15:00',cal,'510300')
+  assert.equal(first.current.time,'10:05:35')
+  assert.equal(first.current.buy.main,137)
+  const second=await svc.view(next,null,'510300')
+  assert.equal(second.current.day,'2026-12-28')
+  assert.equal(second.current.main,3)
+  assert.equal(second.current.buy,undefined)
+})
+
+test('复用宽基行情请求时轮换补充分项，排除已有 ETF 和近期成功更新的证券',()=>{
+  const stocks=Array.from({length:50},(_,i)=>String(600000+i))
+  const f=createFlow({tracked:()=>[...stocks,'510300','600000'],load:()=>null,save:()=>{}})
+  const first=f.extraSymbols(now)
+  const second=f.extraSymbols(now)
+  assert.equal(first.length,28)
+  assert.equal(new Set([...first,...second]).size,50)
+  assert.ok(!first.includes('1.510300'))
+  f.ingest(list(...stocks.map(c=>fixture('1.'+c))),now)
+  assert.deepEqual(f.extraSymbols('2026-12-25 10:06:00'),[])
+  assert.equal(f.extraSymbols('2026-12-25 10:06:35').length,28)
 })
