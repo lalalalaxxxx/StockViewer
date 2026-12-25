@@ -1,5 +1,5 @@
 const stockPage=(()=>{
-  const match=()=>location.hash.match(/^#quote\/((?:sh|sz)?\d{6})(?:\/(watch|close))?$/)
+  const match=()=>location.hash.match(/^#quote\/((?:sh|sz)?\d{6})(?:\/(watch|close|dividends))?$/)
   const active=()=>!!match()
   const link=(code,name,from='')=>`<a class="securityLink" href="#quote/${esc(code)}${from?'/'+from:''}" title="查看行情和技术指标">${name}</a>`
   const periods={day:'日',week:'周',month:'月',year:'年',minute:'分钟'}
@@ -190,7 +190,7 @@ const stockPage=(()=>{
     dispose()
     $('securityBody').hidden=true
     $('securityClock').textContent=''
-    const [href,title]=m[2]==='watch'?['#watchlist','我的自选']:m[2]==='close'?['#close','收盘总结']:['#detail','ETF 明细']
+    const [href,title]=({watch:['#watchlist','我的自选'],close:['#close','收盘总结'],dividends:['#dividends','红利股']})[m[2]]??['#detail','ETF 明细']
     $('securityBack').href=href
     $('securityBack').textContent='‹ 返回 '+title
     window.scrollTo({top:0,behavior:'instant'})

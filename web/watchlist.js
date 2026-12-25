@@ -16,20 +16,25 @@ const myWatch=(()=>{
     return payload
   }
   function switchView(){
-    const on=active(),closing=closePage.active(),security=stockPage.active()
+    const on=active(),closing=closePage.active(),security=stockPage.active(),dividend=dividendPage.active()
+    el('dividendView').hidden=!dividend
     el('watchView').hidden=!on
     el('closeView').hidden=!closing
     el('securityView').hidden=!security
-    el('load').hidden=closing||security||!!latest
-    el('page').hidden=on||closing||security||!latest
+    el('load').hidden=closing||security||dividend||!!latest
+    el('page').hidden=on||closing||security||dividend||!latest
     el('csv').hidden=on||closing||security
-    el('message').hidden=closing||security||!el('message').textContent
+    el('csv').disabled=!latest
+    el('message').hidden=closing||security||dividend||!el('message').textContent
+    el('dividendLink').classList.toggle('chosen',dividend)
     el('watchLink').classList.toggle('chosen',on)
     el('closeLink').classList.toggle('chosen',closing)
-    el('overviewLink').classList.toggle('chosen',!on&&!closing&&!security)
+    el('overviewLink').classList.toggle('chosen',!on&&!closing&&!security&&!dividend)
     stockPage.route()
     if(security)return
-    if(closing){
+    if(dividend){
+      dividendPage.enter()
+    }else if(closing){
       window.scrollTo({top:0,behavior:'instant'})
       closePage.refresh()
     }else if(on){

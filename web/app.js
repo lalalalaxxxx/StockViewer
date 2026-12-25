@@ -16,7 +16,7 @@ function setTabs(name,key) {
     b.setAttribute('aria-pressed',String(on))
   }
 }
-function notice(text){$('message').textContent=text;$('message').hidden=!text||(!SNAPSHOT&&(closePage.active()||stockPage.active()))}
+function notice(text){$('message').textContent=text;$('message').hidden=!text||(!SNAPSHOT&&(closePage.active()||stockPage.active()||dividendPage.active()))}
 function freshness(){
   const active=['交易时段','开盘竞价'].includes(model.phase)
   const last=view.rows.filter(x=>x.time).map(x=>x.time).sort().at(-1)
@@ -208,9 +208,9 @@ function table(){
 }
 function draw(){
   view=model.views[scope]
-  $('page').hidden=!SNAPSHOT && (location.hash==='#watchlist'||closePage.active()||stockPage.active())
+  $('page').hidden=!SNAPSHOT && (location.hash==='#watchlist'||closePage.active()||stockPage.active()||dividendPage.active())
   $('load').hidden=true
-  $('csv').disabled=false
+  if(SNAPSHOT||!dividendPage.active())$('csv').disabled=false
   for(const [name,key] of [['scopes',scope],['styles',style],['groupTypes',groupType],['tableTypes',type]]) setTabs(name,key)
   for(const b of $('scopes').children) b.textContent=(b.dataset.key==='1'?'汇金年报样本':'全部宽基')+' '+model.views[b.dataset.key].rows.length
   freshness()
@@ -220,7 +220,7 @@ function draw(){
   table()
   if(!SNAPSHOT){marketVolume.reveal();fundFlow.reveal()}
   $('how').textContent=`北京时间。行情采集 ${model.at}，腾讯 ${model.providers.tx} 只，东财 ${model.providers.em} 只。份额查询 ${model.histAt??'待更新'}。${SNAPSHOT?'当前为离线报告，打开实时看板可查看最新数据。':'交易时段每 15 秒轮询，公开接口可能延迟或中断。盘中报价滞后超过 90 秒时提示。'}`
-  if(SNAPSHOT||(!closePage.active()&&!stockPage.active()))document.title=$('page').hidden?'我的自选 | 宽基雷达':`${model.day} · 国家队动向观察 | 宽基雷达`
+  if(SNAPSHOT||(!closePage.active()&&!stockPage.active()&&!dividendPage.active()))document.title=$('page').hidden?'我的自选 | 宽基雷达':`${model.day} · 国家队动向观察 | 宽基雷达`
 }
 function bind(id,fn){
   $(id).onclick=e=>{const b=e.target.closest('button');if(b&&view){fn(b.dataset.key);draw()}}
@@ -239,6 +239,7 @@ function sortTable(e){
 $('thead').onclick=sortTable
 $('thead').onkeydown=e=>{if(e.key==='Enter')sortTable(e)}
 $('csv').onclick=()=>{
+  if(!SNAPSHOT&&dividendPage.active())return dividendPage.download()
   const a=document.createElement('a')
   a.download=model.day+(scope?'_汇金年报样本':'_全部宽基')+'.csv'
   a.href=URL.createObjectURL(new Blob([view.csv],{type:'text/csv;charset=utf-8'}))
@@ -278,10 +279,16 @@ if(SNAPSHOT){
   stockPage.init()
   marketVolume.init()
   closePage.init()
+  dividendPage.init()
   myWatch.init()
   fundFlow.init()
   $('reload').hidden=false
-  $('reload').onclick=()=>stockPage.active()?stockPage.refresh():closePage.active()?closePage.refresh():Promise.all([update(true),marketVolume.home(),fundFlow.home()])
+  $('reload').onclick=()=>{
+    if(stockPage.active())return stockPage.refresh()
+    if(closePage.active())return closePage.refresh()
+    if(dividendPage.active())return dividendPage.refresh()
+    return Promise.all([update(true),marketVolume.home(),fundFlow.home()])
+  }
   update()
   setInterval(()=>{if(!document.hidden||etfAlerts.background())update()},5000)
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()})

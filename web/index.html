@@ -47,6 +47,7 @@
 <div class="marketSwitch" id="marketSwitch" hidden>
   <a href="#top" id="overviewLink">宽基观察</a>
   <a href="#watchlist" id="watchLink"><svg viewBox="0 0 24 24"><path d="m12 3 2.9 5.9 6.6.9-4.8 4.6 1.2 6.5-5.9-3.1-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z"/></svg>我的自选 <span id="watchCount">0</span></a>
+  <a href="#dividends" id="dividendLink">红利股</a>
   <a href="#close" id="closeLink">收盘总结</a>
   <span id="streamStatus" class="small">连接提醒中</span>
 </div>
@@ -87,6 +88,39 @@
       <p class="small"><a target="_blank" rel="noopener" href="https://www.tradingview.com/">TradingView Lightweight Charts™</a> © 2026 TradingView, Inc. · <a href="./charts-license.txt" target="_blank" rel="noopener">Apache 2.0</a></p>
     </section>
   </div>
+</div>
+<div id="dividendView" hidden>
+  <div class="titleline">
+    <div>
+      <div class="status" id="dividendStamp"></div>
+      <h1>红利股观察</h1>
+      <div class="intro" id="dividendIntro">按实际除息日统计近 12 个月现金分红</div>
+    </div>
+    <div class="small" id="dividendAsOf"></div>
+  </div>
+  <div class="cards" id="dividendCards"></div>
+  <section class="panel" id="dividendPanel">
+    <div class="paneltop">
+      <div class="tabs" id="dividendTabs" aria-label="红利股数据">
+        <button data-key="dividend">股息分红</button><button data-key="quotes">行情估值</button>
+      </div>
+      <div class="divFilter">
+        <input id="dividendSearch" type="search" maxlength="24" placeholder="名称或代码" aria-label="搜索红利股">
+        <select id="dividendSector" aria-label="行业筛选"><option value="">全部行业</option></select>
+      </div>
+    </div>
+    <div class="small" id="dividendCount"></div>
+    <div id="dividendStatus" role="status">正在读取红利股行情…</div>
+    <div class="scroll" id="dividendScroll">
+      <table aria-label="红利股列表"><thead id="dividendHead"></thead><tbody id="dividendRows"></tbody></table>
+    </div>
+    <div class="note sources">
+      <a href="https://gu.qq.com/sh601398" target="_blank" rel="noopener">腾讯行情</a>提供价格与估值，
+      <a href="https://data.eastmoney.com/yjfp/" target="_blank" rel="noopener">东方财富</a>提供分红记录。
+      每股派息以元计。股息率按行情日往前 12 个月内已除息的税前每股现金分红合计除以股价计算，含中期分红，不对送转股追溯调整。
+      除息时间变化可能使统计期包含多次派息。历史分红不代表未来收益。横线表示数据不足。
+    </div>
+  </section>
 </div>
 <div id="closeView" hidden>
   <div class="titleline">
@@ -184,6 +218,7 @@
 <script>/* SECURITY */</script>
 <script>/* VOLUME */</script>
 <script>/* FLOW */</script>
+<script>/* DIVIDENDS */</script>
 <script>/* SCRIPT */</script>
 </body>
 </html>

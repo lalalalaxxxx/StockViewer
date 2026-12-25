@@ -395,3 +395,57 @@ footer form button{padding:5px 10px;font-size:12px}
  .flowKeys{gap:5px 10px}
  .flowPlot{height:185px}
 }
+#dividendCards .card:first-child{background:linear-gradient(120deg,#302d2b,#182638);border-color:#594b3a}
+#dividendCards .card:first-child strong,.divRate{color:#ffcf78}
+#dividendAsOf{text-align:right}
+#dividendStatus:not(:empty),#dividendRows .divDelay{color:#ffcf86;margin-top:6px}
+.divFilter{display:flex;gap:10px}
+.divFilter input,.divFilter select{font:inherit;border:1px solid #33485f;border-radius:9px;background:#0c1828;color:var(--ink);padding:8px 11px}
+.divFilter input:focus,.divFilter select:focus{outline:1px solid var(--mint)}
+.divFilter input::placeholder{color:var(--muted)}
+#dividendScroll{max-height:72vh;scroll-padding-top:46px}
+#dividendHead{position:sticky;top:0;z-index:2}
+#dividendHead button{display:block;border:0;background:none;padding:0;color:inherit;font:inherit;text-align:inherit;width:100%}
+#dividendHead th[aria-sort]:not([aria-sort=none]){color:var(--mint)}
+#dividendScroll th,#dividendScroll td{padding:10px 12px}
+#dividendRows .delayed td{color:var(--muted)}
+.divRate{display:inline-block;min-width:60px;position:relative;padding-bottom:3px}
+.divRate:after{content:"";position:absolute;bottom:0;right:0;width:100%;height:2px;border-radius:2px;background:linear-gradient(to right,#ffd17b var(--rate),#37455a var(--rate))}
+@media(max-width:930px){
+ #dividendAsOf{text-align:left;margin-top:8px}
+}
+@media(max-width:600px){
+ .marketSwitch{gap:12px}
+ #streamStatus{font-size:0}
+ #streamStatus:before{margin:0;vertical-align:middle}
+ #dividendView .titleline{margin:15px 0 12px}
+ #dividendView h1{font-size:25px;margin:5px 0}
+ #dividendView .intro,#dividendAsOf{font-size:12px}
+ #dividendCards .card{padding:10px}
+ #dividendCards .card .label{font-size:12px}
+ #dividendCards .card strong{font-size:22px;margin:3px 0}
+ #dividendTabs,.divFilter{width:100%}
+ #dividendTabs button{flex:1}
+ .divFilter input{min-width:0;flex:1;font-size:16px}
+ .divFilter select{font-size:14px}
+ #dividendCount{font-size:11px}
+ #dividendCount:after{content:'　横滑查看更多';white-space:nowrap;color:var(--mint)}
+ .divUnit{display:none}
+ #dividendScroll{margin:10px -6px 0}
+ #dividendScroll th,#dividendScroll td{padding:9px 7px;font-size:13px}
+ #dividendScroll th:first-child,#dividendScroll td:first-child{min-width:107px}
+ #dividendRows small{font-size:11px}
+ .divRate{min-width:49px}
+}
+@media(max-width:400px){
+ .marketSwitch{gap:9px;justify-content:space-between}
+ .marketSwitch svg{display:none}
+ #streamStatus{margin:0}
+ #dividendScroll th,#dividendScroll td{padding:8px 6px;font-size:12px}
+}
+@media(max-width:355px){
+ #dividendCount:after{display:block;content:'左右滑动查看更多'}
+ .marketSwitch{gap:6px}
+ .marketSwitch a{font-size:13px}
+ #dividendScroll th,#dividendScroll td{padding:8px 4px}
+}

@@ -192,7 +192,7 @@ const marketVolume=(()=>{
     document.addEventListener('visibilitychange',()=>{if(visible())home()})
     window.addEventListener('hashchange',()=>{
       jump=location.hash==='#volume'
-      if(!closePage.active()&&!stockPage.active()&&location.hash!=='#watchlist')home()
+      if(!closePage.active()&&!stockPage.active()&&!dividendPage.active()&&location.hash!=='#watchlist')home()
     })
   }
   function reveal(){
