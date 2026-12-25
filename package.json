@@ -6,7 +6,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test watch.test.mjs alerts.test.mjs watchlist.test.mjs close.test.mjs security.test.mjs volume.test.mjs access.test.mjs",
+    "test": "node --test watch.test.mjs alerts.test.mjs watchlist.test.mjs close.test.mjs security.test.mjs volume.test.mjs flow.test.mjs access.test.mjs",
     "start": "node server.mjs"
   },
   "dependencies": {

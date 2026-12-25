@@ -218,7 +218,7 @@ function draw(){
   historical()
   charts()
   table()
-  if(!SNAPSHOT)marketVolume.reveal()
+  if(!SNAPSHOT){marketVolume.reveal();fundFlow.reveal()}
   $('how').textContent=`北京时间。行情采集 ${model.at}，腾讯 ${model.providers.tx} 只，东财 ${model.providers.em} 只。份额查询 ${model.histAt??'待更新'}。${SNAPSHOT?'当前为离线报告，打开实时看板可查看最新数据。':'交易时段每 15 秒轮询，公开接口可能延迟或中断。盘中报价滞后超过 90 秒时提示。'}`
   if(SNAPSHOT||(!closePage.active()&&!stockPage.active()))document.title=$('page').hidden?'我的自选 | 宽基雷达':`${model.day} · 国家队动向观察 | 宽基雷达`
 }
@@ -279,8 +279,9 @@ if(SNAPSHOT){
   marketVolume.init()
   closePage.init()
   myWatch.init()
+  fundFlow.init()
   $('reload').hidden=false
-  $('reload').onclick=()=>stockPage.active()?stockPage.refresh():closePage.active()?closePage.refresh():Promise.all([update(true),marketVolume.home()])
+  $('reload').onclick=()=>stockPage.active()?stockPage.refresh():closePage.active()?closePage.refresh():Promise.all([update(true),marketVolume.home(),fundFlow.home()])
   update()
   setInterval(()=>{if(!document.hidden||etfAlerts.background())update()},5000)
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()})

@@ -14,7 +14,7 @@
     <svg width="38" height="38" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#6ce1d3"/><path d="M8 28V18l5-3v13zm9 0V13l5-3v18zm9 0V9l5-3v22z" fill="#092336"/><path d="M7 32h25" stroke="#092336" stroke-width="2"/></svg>
     <span>宽基雷达<small>ETF WATCH</small></span>
   </a>
-  <nav><a href="#top">市场概览</a><a href="#sub">申赎趋势</a><a href="#detail">ETF 明细</a><a href="#sources">数据说明</a></nav>
+  <nav><a href="#top">市场概览</a><a id="flowLink" href="#fundflow" hidden>资金流向</a><a href="#sub">申赎趋势</a><a href="#detail">ETF 明细</a><a href="#sources">数据说明</a></nav>
   <div class="actions">
     <button id="bell" hidden><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 6-3 9h18c0-3-3-2-3-9M10 21h4M12 1v2"/></svg>提醒</button>
     <button id="reload" hidden><svg viewBox="0 0 24 24"><path d="M20 10a8.4 8.4 0 1 0-1 7M20 4v6h-6"/></svg>刷新</button>
@@ -78,6 +78,7 @@
       </div>
       <div class="note" id="chartHelp"></div>
     </section>
+    <section id="securityFlow" class="panel flowPanel" hidden></section>
     <section class="panel sources">
       <div class="paneltop"><h2>日均线</h2><span id="dailyAsOf" class="small"></span></div>
       <div id="dailyMeans"></div>
@@ -140,6 +141,7 @@
   </div>
   <div id="cards" class="cards"></div>
   <section id="volume" class="panel volPanel" hidden></section>
+  <section id="fundflow" class="panel flowPanel" hidden></section>
   <div class="pair">
     <section class="panel">
       <div class="paneltop"><h2>日内资金观察</h2><div class="tabs" id="styles"><button data-key="turnover">累计成交</button><button data-key="net">主动净额</button></div></div>
@@ -181,6 +183,7 @@
 <script>/* CLOSE */</script>
 <script>/* SECURITY */</script>
 <script>/* VOLUME */</script>
+<script>/* FLOW */</script>
 <script>/* SCRIPT */</script>
 </body>
 </html>

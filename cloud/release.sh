@@ -13,6 +13,7 @@ node --check web/watchlist.js
 node --check web/close.js
 node --check web/security.js
 node --check web/volume.js
+node --check web/flow.js
 test -f node_modules/lightweight-charts/dist/lightweight-charts.standalone.production.mjs
 node --check web/app.js
 npm test

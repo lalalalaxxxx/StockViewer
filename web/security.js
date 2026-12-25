@@ -165,6 +165,7 @@ const stockPage=(()=>{
       const changed=!same||!chart||JSON.stringify(data.frames[period])!==JSON.stringify(res.frames[period])
       lib=library;calc=formulas;data=res
       $('securityBody').hidden=false
+      fundFlow.security(key)
       head()
       if(changed)plot(same)
     }catch(e){
